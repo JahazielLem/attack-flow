@@ -206,8 +206,12 @@ function handleNumericEnum(enumProp: EnumProperty, val: number): void {
  * @param obj The STIX object
  */
 function handleTTPTuple(tupleProp: TupleProperty, obj: object): void {
+    const ttp = "ttp" in obj && obj.ttp && typeof obj.ttp === "object"
+        ? obj.ttp as Record<string, JsonValue>
+        : undefined;
+
     if (!("tactic_id" in obj || "technique_id" in obj || "subtechnique_id" in obj
-        || "tactic_ref" in obj || "technique_ref" in obj || "subtechnique_ref" in obj)) {
+        || "tactic_ref" in obj || "technique_ref" in obj || "subtechnique_ref" in obj || ttp)) {
         return;
     }
 
@@ -238,6 +242,14 @@ function handleTTPTuple(tupleProp: TupleProperty, obj: object): void {
     }
     if ("subtechnique_ref" in obj) {
         subtechniqueId = idForRef(obj.subtechnique_ref) ?? subtechniqueId;
+    }
+
+    // Custom objects retain their TTP as a nested dictionary rather than the
+    // attack-action tactic_id/technique_id properties.
+    if (ttp) {
+        tacticId = ttp.tactic ?? tacticId;
+        techniqueId = ttp.technique ?? techniqueId;
+        subtechniqueId = ttp.subtechnique ?? subtechniqueId;
     }
 
     const ttpValue : Iterable<[string, JsonValue]> = new Map([

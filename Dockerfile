@@ -7,6 +7,7 @@ ARG APP_VERSION=v4.0.0-space-frameworks
 FROM --platform=$BUILDPLATFORM node:${NODE_VERSION}-alpine AS builder
 
 COPY src/attack_flow_builder /attack_flow_builder
+COPY config/ai-prompts.json /config/ai-prompts.json
 WORKDIR /attack_flow_builder
 RUN npm ci
 RUN npm run build

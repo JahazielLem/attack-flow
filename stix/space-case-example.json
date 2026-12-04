@@ -1,0 +1,107 @@
+{
+  "type": "bundle",
+  "id": "bundle--44444444-4444-4444-8444-444444444444",
+  "objects": [
+    {
+      "type": "extension-definition",
+      "id": "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4",
+      "spec_version": "2.1",
+      "name": "Attack Flow",
+      "description": "Extends STIX 2.1 with features to create Attack Flows.",
+      "created": "2022-08-02T19:34:35.143Z",
+      "modified": "2022-08-02T19:34:35.143Z",
+      "created_by_ref": "identity--d673f8cb-c168-42da-8ed4-0cb26725f86c",
+      "schema": "https://center-for-threat-informed-defense.github.io/attack-flow/stix/attack-flow-schema-2.0.0.json",
+      "version": "2.0.0",
+      "extension_types": [
+        "new-sdo"
+      ],
+      "external_references": [
+        {
+          "source_name": "Documentation",
+          "description": "Documentation for Attack Flow",
+          "url": "https://center-for-threat-informed-defense.github.io/attack-flow"
+        },
+        {
+          "source_name": "GitHub",
+          "description": "Source code repository for Attack Flow",
+          "url": "https://github.com/center-for-threat-informed-defense/attack-flow"
+        }
+      ]
+    },
+    {
+      "type": "identity",
+      "spec_version": "2.1",
+      "id": "identity--d673f8cb-c168-42da-8ed4-0cb26725f86c",
+      "created_by_ref": "identity--d673f8cb-c168-42da-8ed4-0cb26725f86c",
+      "created": "2022-08-02T19:34:35.143Z",
+      "modified": "2022-08-02T19:34:35.143Z",
+      "name": "MITRE Center for Threat-Informed Defense",
+      "identity_class": "organization"
+    },
+    {
+      "type": "identity",
+      "id": "identity--55555555-5555-4555-8555-555555555555",
+      "spec_version": "2.1",
+      "created": "2026-12-04T00:00:00.000Z",
+      "modified": "2026-12-04T00:00:00.000Z",
+      "name": "Example Author",
+      "identity_class": "individual"
+    },
+    {
+      "type": "attack-flow",
+      "id": "attack-flow--11111111-1111-4111-8111-111111111111",
+      "spec_version": "2.1",
+      "created": "2026-12-04T00:00:00.000Z",
+      "modified": "2026-12-04T00:00:00.000Z",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      },
+      "name": "Ground station compromise and uplink jamming",
+      "scope": "incident",
+      "start_refs": [
+        "attack-action--22222222-2222-4222-8222-222222222222"
+      ],
+      "description": "Fictional case: ground station compromise followed by uplink jamming.",
+      "created_by_ref": "identity--55555555-5555-4555-8555-555555555555"
+    },
+    {
+      "type": "attack-action",
+      "id": "attack-action--22222222-2222-4222-8222-222222222222",
+      "spec_version": "2.1",
+      "created": "2026-12-04T00:00:00.000Z",
+      "modified": "2026-12-04T00:00:00.000Z",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      },
+      "name": "Compromise Ground System",
+      "tactic_id": "ST0003",
+      "technique_id": "IA-0007",
+      "description": "The attacker compromised the ground station operator workstation.",
+      "effect_refs": [
+        "attack-action--33333333-3333-4333-8333-333333333333"
+      ]
+    },
+    {
+      "type": "attack-action",
+      "id": "attack-action--33333333-3333-4333-8333-333333333333",
+      "spec_version": "2.1",
+      "created": "2026-12-04T00:00:00.000Z",
+      "modified": "2026-12-04T00:00:00.000Z",
+      "extensions": {
+        "extension-definition--fb9c968a-745b-4ade-9b25-c324172197f4": {
+          "extension_type": "new-sdo"
+        }
+      },
+      "name": "Uplink Jamming",
+      "tactic_id": "ST0004",
+      "technique_id": "EX-0016",
+      "subtechnique_id": "EX-0016.01",
+      "description": "The attacker then jammed the satellite uplink."
+    }
+  ]
+}
