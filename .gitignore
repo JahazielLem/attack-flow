@@ -137,3 +137,20 @@ dmypy.json
 
 TODO.*
 config/providers.yml
+
+# Local assistant settings and instructions
+.claude/
+.codex/
+.agents/
+.cursor/
+.gemini/
+.impeccable/
+.windsurf/
+.cursorrules
+.windsurfrules
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+GEMINI.md
+/.github/copilot-instructions.md
+/.github/instructions/*.instructions.md
