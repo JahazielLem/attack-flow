@@ -7,6 +7,7 @@ import SpartaEnums from "@/assets/configuration/AttackFlowTemplates/MitreSparta"
 import SpaceShieldEnums from "@/assets/configuration/AttackFlowTemplates/SpaceShield";
 
 vi.hoisted(() => {
+    globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
     window.matchMedia = () => ({
         matches: false, media: "", onchange: null,
         addEventListener: () => undefined, removeEventListener: () => undefined,

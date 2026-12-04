@@ -1,6 +1,7 @@
 import { DarkStyle } from "@OpenChart/ThemeLoader";
 import { Alignment, FaceType, Orientation } from "@OpenChart/DiagramView";
 import { StixObjects, StixObservables } from "../AttackFlowTemplates";
+import { atomicRedTeamActionLinks } from "../AttackFlowTemplates/AtomicRedTeamInlineLinks";
 import type { DiagramThemeConfiguration } from "@OpenChart/ThemeLoader";
 
 const Colors = {
@@ -62,6 +63,7 @@ const AttackObjects = {
     action: {
         type: FaceType.DictionaryBlock,
         attributes: Alignment.Grid,
+        inlineLinks: atomicRedTeamActionLinks,
         style: DarkStyle.DictionaryBlock({ head: Colors.red })
     },
     asset: {
@@ -84,6 +86,12 @@ const AttackObjects = {
         attributes: Alignment.Grid,
         properties: { include: ["detection_id", "description", "log_sources"] },
         style: DarkStyle.DictionaryBlock({ head: Colors.gray })
+    },
+    ["red-team-test"]: {
+        type: FaceType.DictionaryBlock,
+        attributes: Alignment.Grid,
+        properties: { include: ["description", "platforms", "executor", "note"] },
+        style: DarkStyle.DictionaryBlock({ head: Colors.red })
     },
     condition: {
         type: FaceType.BranchBlock,

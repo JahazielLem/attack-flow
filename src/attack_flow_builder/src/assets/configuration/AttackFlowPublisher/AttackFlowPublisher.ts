@@ -60,7 +60,8 @@ const AttackFlowSdos
 const CustomSdos
     = new Set<string>([
         "x-detection",
-        "x-mitigation"
+        "x-mitigation",
+        "x-red-team-test"
     ]);
 
 const AttackFlowTemplatesMap: Map<string, string>
@@ -76,7 +77,8 @@ const AttackFlowTemplatesMap: Map<string, string>
         ["sigmf_capture", "x-sigmf-capture"],
         ["raw_iq_capture", "x-raw-iq-capture"],
         ["detection", "x-detection"],
-        ["mitigation", "x-mitigation"]
+        ["mitigation", "x-mitigation"],
+        ["red-team-test", "x-red-team-test"]
     ]);
 
 
@@ -188,6 +190,7 @@ class AttackFlowPublisher implements FilePublisher {
                 break;
             case "x-detection":
             case "x-mitigation":
+            case "x-red-team-test":
                 this.mergeCustomObjectProperty(obj, node.props);
                 break;
             default:
@@ -272,6 +275,10 @@ class AttackFlowPublisher implements FilePublisher {
      */
     private mergeBasicDictProperty(node: Sdo, property: DictionaryProperty) {
         for (const [key, prop] of property.value) {
+            if (node.type === "attack-condition" && key === "orientation") {
+                // Explicitly exclude the orientation of condition nodes from STIX exports.
+                continue;
+            }
             if (!prop.isDefined()) {
                 continue;
             }

@@ -1,6 +1,7 @@
 import { Colors, LightStyle } from "@OpenChart/ThemeLoader";
 import { Alignment, FaceType, Orientation } from "@OpenChart/DiagramView";
 import { StixObjects, StixObservables } from "../AttackFlowTemplates";
+import { atomicRedTeamActionLinks } from "../AttackFlowTemplates/AtomicRedTeamInlineLinks";
 import type { DiagramThemeConfiguration } from "@OpenChart/ThemeLoader";
 
 /**
@@ -60,6 +61,7 @@ const AttackObjects = {
     action: {
         type: FaceType.DictionaryBlock,
         attributes: Alignment.Grid,
+        inlineLinks: atomicRedTeamActionLinks,
         style: LightStyle.DictionaryBlock({ head: Colors.LightThemeRed })
     },
     mitigation: {
@@ -73,19 +75,26 @@ const AttackObjects = {
         properties: { include: ["detection_id", "description", "log_sources"] },
         style: LightStyle.DictionaryBlock({ head: Colors.LightThemeGray })
     },
-    asset: {
-        type: FaceType.DictionaryBlock,
-        attributes: Alignment.Grid,
-        style: LightStyle.DictionaryBlock({ head: Colors.LightThemeOrange })
-    },
     countermeasure: {
         type: FaceType.DictionaryBlock,
         attributes: Alignment.Grid,
         style: LightStyle.DictionaryBlock({ head: Colors.LightThemeBlue })
     },
+    ["red-team-test"]: {
+        type: FaceType.DictionaryBlock,
+        attributes: Alignment.Grid,
+        properties: { include: ["description", "platforms", "executor", "note"] },
+        style: LightStyle.DictionaryBlock({ head: Colors.LightThemeRedTeam })
+    },
+    asset: {
+        type: FaceType.DictionaryBlock,
+        attributes: Alignment.Grid,
+        style: LightStyle.DictionaryBlock({ head: Colors.LightThemeOrange })
+    },
     condition: {
         type: FaceType.BranchBlock,
         attributes: Alignment.Grid,
+        properties: { exclude: ["orientation"] },
         style: LightStyle.BranchBlock({ head: Colors.LightThemeGreen })
     },
     OR_operator: {

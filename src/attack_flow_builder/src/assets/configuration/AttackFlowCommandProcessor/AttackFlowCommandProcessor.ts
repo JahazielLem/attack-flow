@@ -15,52 +15,15 @@ export class AttackFlowCommandProcessor implements SynchronousCommandProcessor {
      *  The command to execute in its place.
      */
     public process(cmd: SynchronousEditorCommand): SynchronousEditorCommand | undefined {
-        if (!this.isSettingTTP(cmd)) {
-            return undefined;
+        if (this.isSettingTTP(cmd)) {
+            return this.processTTPEdits(cmd);
         }
-        // Get root property
-        const properties = cmd.property.parent;
-        if (!(properties instanceof RootProperty)) {
-            return undefined;
+
+        if (this.isSettingCountermeasureID(cmd)) {
+            return this.processCountermeasureIDEdits(cmd);
         }
-        // Get name property
-        const name = properties.get("name", StringProperty);
-        if (name === undefined) {
-            return undefined;
-        }
-        const value = name.toString();
-        // Set name
-        let nextName: string | null = null,
-            fallbackName: string | null = null,
-            previousName: string | null = null;
-        if (this.isSettingTactic(cmd.nextValue)) {
-            nextName = this.getSelectedName(cmd.property, "tactic", cmd.nextValue.nextValue);
-            fallbackName = this.getSelectedName(cmd.property, "technique")
-                ?? this.getSelectedName(cmd.property, "subtechnique");
-            previousName = this.getSelectedName(cmd.property, "tactic");
-            if (value === nextName || value === previousName) {
-                return this.setNameCmd(cmd, name, nextName);
-            }
-        } else if (this.isSettingTechnique(cmd.nextValue)) {
-            nextName = this.getSelectedName(cmd.property, "technique", cmd.nextValue.nextValue);
-            fallbackName = this.getSelectedName(cmd.property, "subtechnique")
-                ?? this.getSelectedName(cmd.property, "tactic");
-            previousName = this.getSelectedName(cmd.property, "technique");
-            if (value === fallbackName || value === previousName) {
-                return this.setNameCmd(cmd, name, nextName);
-            }
-        } else if (this.isSettingSubtechnique(cmd.nextValue)) {
-            nextName = this.getSelectedName(cmd.property, "subtechnique", cmd.nextValue.nextValue);
-            fallbackName = this.getSelectedName(cmd.property, "technique")
-                ?? this.getSelectedName(cmd.property, "tactic");
-            previousName = this.getSelectedName(cmd.property, "subtechnique");
-            if (value === fallbackName || value === previousName) {
-                return this.setNameCmd(cmd, name, nextName);
-            }
-        }
-        if (!name.isDefined() && (nextName || fallbackName)) {
-            return this.setNameCmd(cmd, name, nextName ?? fallbackName);
-        }
+
+        return undefined;
     }
 
     /**
@@ -162,6 +125,113 @@ export class AttackFlowCommandProcessor implements SynchronousCommandProcessor {
             && cmd.property.id === "subtechnique";
     }
 
+    /**
+     * In addition to setting the TTP property, set the name property as well.
+     * @param cmd
+     * The existing {@link SetTupleSubproperty}.
+     * @returns
+     * The command to execute in its place.
+     */
+    private processTTPEdits(cmd: SetTupleSubproperty): SynchronousEditorCommand | undefined {
+        // Get root property
+        const properties = cmd.property.parent;
+        if (!(properties instanceof RootProperty)) {
+            return undefined;
+        }
+        // Get name property
+        const name = properties.get("name", StringProperty);
+        if (name === undefined) {
+            return undefined;
+        }
+        const value = name.toString();
+        // Set name
+        let nextName: string | null = null,
+            fallbackName: string | null = null,
+            previousName: string | null = null;
+        if (this.isSettingTactic(cmd.nextValue)) {
+            nextName = this.getSelectedName(cmd.property, "tactic", cmd.nextValue.nextValue);
+            fallbackName = this.getSelectedName(cmd.property, "technique")
+                ?? this.getSelectedName(cmd.property, "subtechnique");
+            previousName = this.getSelectedName(cmd.property, "tactic");
+            if (value === nextName || value === previousName) {
+                return this.setNameCmd(cmd, name, nextName);
+            }
+        } else if (this.isSettingTechnique(cmd.nextValue)) {
+            nextName = this.getSelectedName(cmd.property, "technique", cmd.nextValue.nextValue);
+            fallbackName = this.getSelectedName(cmd.property, "subtechnique")
+                ?? this.getSelectedName(cmd.property, "tactic");
+            previousName = this.getSelectedName(cmd.property, "technique");
+            if (value === fallbackName || value === previousName) {
+                return this.setNameCmd(cmd, name, nextName);
+            }
+        } else if (this.isSettingSubtechnique(cmd.nextValue)) {
+            nextName = this.getSelectedName(cmd.property, "subtechnique", cmd.nextValue.nextValue);
+            fallbackName = this.getSelectedName(cmd.property, "technique")
+                ?? this.getSelectedName(cmd.property, "tactic");
+            previousName = this.getSelectedName(cmd.property, "subtechnique");
+            if (value === fallbackName || value === previousName) {
+                return this.setNameCmd(cmd, name, nextName);
+            }
+        }
+        if (!name.isDefined() && (nextName || fallbackName)) {
+            return this.setNameCmd(cmd, name, nextName ?? fallbackName);
+        }
+    }
+
+    /**
+     * Check whether a command is setting a countermeasure id.
+     * @param cmd
+     * The command about to be executed.
+     * @returns
+     * True if the command is setting a countermeasure id, false otherwise.
+     */
+    private isSettingCountermeasureID(cmd: SynchronousEditorCommand): cmd is SetStringProperty {
+        return cmd instanceof SetStringProperty && cmd.property.id === "countermeasure_id";
+    }
+
+    /**
+     * In addition to setting the countermeasure id property, set the name property as well.
+     * @param cmd
+     * The existing {@link SetStringProperty}.
+     * @returns
+     * The command to execute in its place.
+     */
+    private processCountermeasureIDEdits(cmd: SetStringProperty): SynchronousEditorCommand | undefined {
+        // Get root property
+        const properties = cmd.property.parent;
+        if (!(properties instanceof RootProperty)) {
+            return undefined;
+        }
+        // Get name property
+        const name = properties.get("name", StringProperty);
+        if (name === undefined) {
+            return undefined; // return if property does not exist
+        }
+        const countermeasureId = properties.get("countermeasure_id", StringProperty);
+        if (countermeasureId === undefined) {
+            return undefined;
+        }
+
+        const currentName = name.value;
+
+        const oldTechniqueName = countermeasureId.value ? getTechniqueNameFromLabel(
+            countermeasureId.options?.value.get(countermeasureId.value)?.toString() || ""
+        ) : "";
+
+        const newTechniqueName = cmd.nextValue ? getTechniqueNameFromLabel(
+            countermeasureId.options?.value.get(cmd.nextValue)?.toString() || ""
+        ) : "";
+
+        // The name shall only be set if it is currently undefined or if the value matches the
+        // previously selected countermeasure.
+        if (currentName && currentName != oldTechniqueName) { return undefined; }
+
+        // Create new group command which additionally sets the name.
+        const bundle = EditorCommands.newGroupCommand();
+        bundle.do(cmd);
+        bundle.do(EditorCommands.setStringProperty(name, newTechniqueName));
+        return bundle;
+    }
 }
 
 export default AttackFlowCommandProcessor;

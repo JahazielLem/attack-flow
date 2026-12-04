@@ -12,7 +12,9 @@ describe("DirectProviderSystemInstructionBuilder", () => {
         expect(buildDirectProviderSystemInstructionText()).toBe(DIRECT_PROVIDER_SYSTEM_INSTRUCTION_TEXT);
         expect(DIRECT_PROVIDER_SYSTEM_INSTRUCTION_TEXT).toContain("Map every attack-action to one best-fit technique");
         expect(DIRECT_PROVIDER_SYSTEM_INSTRUCTION_TEXT).toContain("ATT&CK v19.1");
-        expect(DIRECT_PROVIDER_SYSTEM_INSTRUCTION_TEXT).toContain("MITRE ATLAS; MITRE D3FEND; or MITRE F3");
+        expect(DIRECT_PROVIDER_SYSTEM_INSTRUCTION_TEXT).toContain("MITRE ATLAS; MITRE D3FEND; MITRE F3; SPARTA; or ESA Space Shield");
+        expect(DIRECT_PROVIDER_SYSTEM_INSTRUCTION_TEXT).toContain("ST0009 Impact");
+        expect(DIRECT_PROVIDER_SYSTEM_INSTRUCTION_TEXT).toContain("SSH.TA0043 Reconnaissance");
         expect(DIRECT_PROVIDER_SYSTEM_INSTRUCTION_TEXT).toContain("grounded_by to inferred_from_procedure");
         expect(DIRECT_PROVIDER_SYSTEM_INSTRUCTION_TEXT).toContain("Do not omit technique for an attack-action");
         expect(DIRECT_PROVIDER_SYSTEM_INSTRUCTION_TEXT).toContain("corresponding ATT&CK tactic");

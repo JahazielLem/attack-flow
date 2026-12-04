@@ -15,13 +15,17 @@ def test_full_extraction_prompt_contains_required_rules() -> None:
 
     assert bundle.mode.value == "full_extraction"
     assert "Map every attack-action to one best-fit technique from an Attack Flow-supported framework only" in bundle.system_instruction
-    assert "MITRE ATT&CK Enterprise, Mobile, or ICS; MITRE ATLAS; MITRE D3FEND; or MITRE F3" in bundle.system_instruction
+    assert "MITRE ATT&CK Enterprise, Mobile, or ICS; MITRE ATLAS; MITRE D3FEND; MITRE F3; SPARTA; or ESA Space Shield" in bundle.system_instruction
+    assert "ST0009 Impact" in bundle.system_instruction
+    assert "SSH.TA0043 Reconnaissance" in bundle.system_instruction
     assert "Do not emit techniques from any other framework or invent custom techniques" in bundle.system_instruction
     assert "An ATT&CK ID, a technique or tactic name, or an ATT&CK external reference is explicit evidence" in bundle.system_instruction
     assert "ATT&CK v19.1" in bundle.system_instruction
     assert "set grounded_by to inferred_from_procedure" in bundle.system_instruction
     assert "Do not omit technique for an attack-action" in bundle.system_instruction
     assert "also emit its corresponding ATT&CK tactic" in bundle.system_instruction
+    assert "put external IDs in tactic.tactic_id" in bundle.system_instruction
+    assert "Do not fabricate STIX references from external IDs" in bundle.system_instruction
     assert "Use a concise action name and make its description the most complete contiguous verbatim source excerpt available" in bundle.system_instruction
     assert "Do not shorten or summarize away material details" in bundle.system_instruction
     assert "Use AND only for documented concurrent activity, parallel requirements" in bundle.system_instruction
