@@ -15,6 +15,8 @@ Merged upstream `center-for-threat-informed-defense/attack-flow` at `5f904bb7`
   Catppuccin (now covering red-team tests) and the fork's splash screen.
 - `config/providers.yml` is now untracked; copy it from `providers.yml.example`.
 
-## Known limitation
+## Space frameworks in AI generation
 
-The AI generation prompt does not list SPARTA or Space Shield.
+The shared prompt (`config/ai-prompts.json`) now allows SPARTA and ESA Space Shield.
+It embeds the Space Shield ID catalog because models otherwise invent IDs; SPARTA
+works from tactic IDs and ID format alone.
