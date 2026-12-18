@@ -5,7 +5,9 @@
     "vitest.config.*",
     "cypress.config.*",
     "nightwatch.conf.*",
-    "playwright.config.*"
+    "playwright.config.*",
+    "tools/mcp/vitePlugin.ts",
+    "tools/mcp/workspace.ts"
   ],
   "compilerOptions": {
     "noEmit": true,

@@ -7,6 +7,7 @@
         "dev": "vite",
         "build": "npm run type-check && npm run build-only",
         "build-cli": "vite build -c vite.cli.config.ts",
+        "build-mcp": "vite build -c vite.mcp.config.ts",
         "preview": "vite preview",
         "test:unit": "vitest run",
         "test:watch": "vitest",
@@ -45,6 +46,7 @@
         "yaml": "^2.9.1"
     },
     "devDependencies": {
+        "@modelcontextprotocol/sdk": "^1.32.3",
         "@stylistic/eslint-plugin-js": "^3.0.0",
         "@stylistic/eslint-plugin-ts": "^3.0.0",
         "@tsconfig/node22": "^22.0.0",
@@ -65,7 +67,8 @@
         "vite-plugin-vue-devtools": "^7.6.8",
         "vitest": "^4.1.10",
         "vue-eslint-parser": "^10.4.1",
-        "vue-tsc": "^3.3.8"
+        "vue-tsc": "^3.3.8",
+        "zod": "^4.6.7"
     },
     "overrides": {
         "js-beautify": {
