@@ -138,6 +138,9 @@ dmypy.json
 TODO.*
 config/providers.yml
 
+# Flows created through the local MCP server
+/mcp-flows/
+
 # Local assistant settings and instructions
 .claude/
 .codex/

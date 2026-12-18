@@ -273,6 +273,19 @@ export default defineComponent({
         console.error(`Failed to load file from url: '${ src }'`);
         console.error(ex);
       }
+      // Reload flows edited by the local MCP server. (Development server only).
+      if (import.meta.hot) {
+        import.meta.hot.on("attack-flow:mcp-flow-updated", async ({ file }: { file: string }) => {
+          const { origin, pathname } = new URL(src);
+          if (origin !== window.location.origin || !decodeURIComponent(pathname).endsWith(`/__mcp/flows/${ file }`)) {
+            return;
+          }
+          if (ctx.canUndo && !window.confirm("This flow was updated by the MCP server. Reload it and lose your changes in this tab?")) {
+            return;
+          }
+          this.execute(await AppCommand.prepareEditorFromUrl(ctx, src));
+        });
+      }
     }
   },
   mounted() {

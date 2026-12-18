@@ -45,6 +45,7 @@ export default [
     ignores: [
         '**/dist/**',
         '**/dist-cli/**',
+        '**/dist-mcp/**',
         '**/dist-ssr/**',
         '**/coverage/**',
         '**/tie-inference-web',

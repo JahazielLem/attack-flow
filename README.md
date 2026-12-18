@@ -159,6 +159,16 @@ Use this when you cannot run a provider from the Builder.
 
 [`stix/space-case-example.json`](stix/space-case-example.json) is a fictional two-step case (`IA-0007` Compromise Ground System, then `EX-0016.01` Uplink Jamming) that you can import right away.
 
+### D. With an AI assistant, through the local MCP server
+
+An assistant such as Claude Code can draw and edit flows on your machine, using the bundled technique catalogs.
+
+```bash
+cd src/attack_flow_builder && npm ci && npm run build-mcp && npm run dev
+```
+
+See [Local MCP server](docs/mcp.md) to connect a client. It is not part of the hosted builder.
+
 ### Review the result
 
 Check every action's tactic, technique and subtechnique against the framework (the **Search TTP wiki** box helps), verify the links between steps, and update each object's **Confidence**. AI output can contain plausible but wrong IDs.

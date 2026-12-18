@@ -1,4 +1,4 @@
-import { FileValidator } from "@/assets/scripts/Application";
+import { FileValidator } from "@/assets/scripts/Application/FileValidator";
 import {
     DiagramModelFile, DictionaryProperty,
     ListProperty, Property, SemanticAnalyzer,

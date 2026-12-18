@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "attack-flow": {
+      "command": "node",
+      "args": ["src/attack_flow_builder/dist-mcp/server.mjs"]
+    }
+  }
+}
