@@ -7,9 +7,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
-  pages: write
-  pull-requests: write
 
 jobs:
   test_python:
@@ -106,6 +103,9 @@ jobs:
           path: src/attack_flow_builder/dist/
 
   comment_flow_links:
+    permissions:
+      contents: read
+      pull-requests: write
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request'
     steps:
@@ -206,6 +206,10 @@ jobs:
           path: docs/_build/dirhtml/
 
   deploy_prod:
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     if: github.ref == 'refs/heads/main'
     needs: render_site
     runs-on: ubuntu-latest
