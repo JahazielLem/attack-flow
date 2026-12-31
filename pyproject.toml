@@ -38,7 +38,7 @@ uvicorn = {extras = ["standard"], version = "^0.35.0"}
 pydantic = "^2.11.7"
 pydantic-settings = "^2.10.1"
 pyyaml = "^6.0.2"
-python-multipart = "^0.0.20"
+python-multipart = ">=0.0.20,<0.0.32"
 pypdf = "^5.9.0"
 litellm = "^1.98.0"
 
