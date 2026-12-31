@@ -47,6 +47,7 @@
     },
     "devDependencies": {
         "@modelcontextprotocol/sdk": "^1.32.3",
+        "@napi-rs/canvas": "^0.1.100",
         "@stylistic/eslint-plugin-js": "^3.0.0",
         "@stylistic/eslint-plugin-ts": "^3.0.0",
         "@tsconfig/node22": "^22.0.0",

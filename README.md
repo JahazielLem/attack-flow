@@ -164,7 +164,7 @@ Use this when you cannot run a provider from the Builder.
 An assistant such as Claude Code can draw and edit flows on your machine, using the bundled technique catalogs.
 
 ```bash
-cd src/attack_flow_builder && npm ci && npm run build-mcp && npm run dev
+docker compose up -d --build
 ```
 
 See [Local MCP server](docs/mcp.md) to connect a client. It is not part of the hosted builder.
@@ -214,10 +214,11 @@ docker build -t attack-flow-space-frameworks:local .
 docker run --rm --name AttackFlowBuilder -p 8080:80 attack-flow-space-frameworks:local
 ```
 
-For local development, Docker Compose builds this fork from the local checkout and tags it as `ghcr.io/jahaziellem/attack-flow:v4.0.0-space-frameworks` (a local tag until published):
+For local development, Compose builds `attack-flow:local-mcp` with the builder and
+[MCP tools](docs/mcp.md) in one container at http://127.0.0.1:8080/.
 
 ```bash
-docker compose up --build
+docker compose up -d --build
 ```
 
 ### Run Builder Quality Checks

@@ -1,0 +1,18 @@
+FROM node:24-bookworm-slim AS local-builder
+WORKDIR /attack_flow_builder
+COPY src/attack_flow_builder/package*.json ./
+RUN npm ci --no-audit --no-fund
+COPY src/attack_flow_builder ./
+COPY config/ai-prompts.json /config/ai-prompts.json
+RUN npm run build-mcp && npm run build-only
+
+FROM node:24-bookworm-slim
+WORKDIR /attack_flow_builder
+COPY --from=local-builder /attack_flow_builder/node_modules ./node_modules
+COPY --from=local-builder /attack_flow_builder/dist ./dist
+COPY --from=local-builder /attack_flow_builder/dist-mcp ./dist-mcp
+COPY src/attack_flow_builder/src/assets/fonts ./src/assets/fonts
+COPY src/attack_flow_builder/tools/mcp/workspace.ts ./workspace.ts
+COPY docker-builder.mjs ./
+USER node
+CMD ["node", "docker-builder.mjs"]

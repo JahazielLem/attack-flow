@@ -136,9 +136,9 @@ export async function loadFileFromFileSystem(
  *  A command that represents the action.
  */
 export async function loadFileFromUrl(
-    context: ApplicationStore, url: string
+    context: ApplicationStore, url: string | Response
 ): Promise<LoadFile> {
-    const path = new URL(url).pathname.split(/\//g);
+    const path = new URL(typeof url === "string" ? url : url.url).pathname.split(/\//g);
     // Parse filename
     let filename = path[path.length - 1];
     if (filename) {
@@ -146,7 +146,7 @@ export async function loadFileFromUrl(
     } else {
         filename = "Untitled File";
     }
-    const file = await (await fetch(url)).text();
+    const file = await (typeof url === "string" ? await fetch(url) : url).text();
     return isStixBundleText(file)
         ? loadExistingStixFile(context, file, filename)
         : loadExistingFile(context, file, filename);
@@ -438,7 +438,7 @@ export async function prepareEditorFromStixFileSystem(
  *  A command that represents the action.
  */
 export async function prepareEditorFromUrl(
-    context: ApplicationStore, url: string
+    context: ApplicationStore, url: string | Response
 ): Promise<PrepareEditorWithFile> {
     return new PrepareEditorWithFile(context, await loadFileFromUrl(context, url));
 }

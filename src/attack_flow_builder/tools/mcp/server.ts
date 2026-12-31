@@ -14,7 +14,7 @@ console.log = console.info = console.debug = console.warn = console.error;
 // Both `tools/mcp` and the built `dist-mcp` sit inside `src/attack_flow_builder`
 const builderRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const builderUrl = (process.env.ATTACK_FLOW_BUILDER_URL ?? "http://localhost:5173/").replace(/\/*$/, "/");
-const flows = new FlowWorkspace(resolveWorkspace(builderRoot));
+const flows = new FlowWorkspace(resolveWorkspace(builderRoot), path.join(builderRoot, "src/assets/fonts"));
 
 /** Returns a link that opens a flow in the local builder, if it is running. */
 async function builderLink(flow: string) {
@@ -156,5 +156,15 @@ server.registerTool("export_stix", {
     inputSchema: { flow },
     annotations: { destructiveHint: true, openWorldHint: false }
 }, async ({ flow }) => result(flows.exportStix(flow)));
+
+server.registerTool("export_image", {
+    description: "Export a flow's diagram to a PNG image next to the flow, replacing a previous image.",
+    inputSchema: {
+        flow,
+        transparent_background: z.boolean().default(false)
+            .describe("true for a transparent background, false for the builder's dark background and grid")
+    },
+    annotations: { destructiveHint: true, openWorldHint: false }
+}, async ({ flow, transparent_background }) => result(await flows.exportImage(flow, transparent_background)));
 
 await server.connect(new StdioServerTransport());

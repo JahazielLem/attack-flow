@@ -35,9 +35,9 @@ export function resolveFlowPath(workspace: string, name: string, extension = FLO
 }
 
 /** Writes a file in one step, so readers never observe partial contents. */
-export function writeFileAtomic(file: string, contents: string) {
+export function writeFileAtomic(file: string, contents: string | Uint8Array) {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     const temp = `${file}.${process.pid}.tmp`;
-    fs.writeFileSync(temp, contents, "utf8");
+    fs.writeFileSync(temp, contents);
     fs.renameSync(temp, file);
 }
