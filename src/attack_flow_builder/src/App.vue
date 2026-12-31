@@ -100,6 +100,7 @@ export default defineComponent({
       track: markRaw(new PointerTracker()),
       onResizeObserver: null as ResizeObserver | null,
       onKeyDown: null as ((event: KeyboardEvent) => void) | null,
+      stopFlowWatch: null as (() => void) | null,
       wikiModalShown: false,
       wikiQuery: ""
     }
@@ -265,26 +266,69 @@ export default defineComponent({
       if (params.has("readonly")) {
         this.execute(AppCommand.setReadonlyMode(ctx, true));
       }
-      // Try to load a file from a URL.
       try {
-        // TODO: Incorporate loading dialog
-        this.execute(await AppCommand.prepareEditorFromUrl(ctx, src));
-      } catch(ex) {
-        console.error(`Failed to load file from url: '${ src }'`);
-        console.error(ex);
-      }
-      // Reload flows edited by the local MCP server. (Development server only).
-      if (import.meta.hot) {
-        import.meta.hot.on("attack-flow:mcp-flow-updated", async ({ file }: { file: string }) => {
-          const { origin, pathname } = new URL(src);
-          if (origin !== window.location.origin || !decodeURIComponent(pathname).endsWith(`/__mcp/flows/${ file }`)) {
-            return;
-          }
+        const url = new URL(src);
+        const local = url.origin === window.location.origin && url.pathname.startsWith(import.meta.env.BASE_URL + "__mcp/flows/");
+        const response = await fetch(src);
+        if (!response.ok) throw new Error(response.statusText);
+        await this.execute(await AppCommand.prepareEditorFromUrl(ctx, response));
+        if (!local) return;
+
+        let editor = ctx.activeEditor;
+        let stopped = false;
+        const current = () => !stopped && editor === ctx.activeEditor && !ctx.isShowingSplash;
+        const reload = async (update: Response) => {
+          const command = await AppCommand.prepareEditorFromUrl(ctx, update);
+          if (!current()) return;
           if (ctx.canUndo && !window.confirm("This flow was updated by the MCP server. Reload it and lose your changes in this tab?")) {
             return;
           }
-          this.execute(await AppCommand.prepareEditorFromUrl(ctx, src));
-        });
+          await this.execute(command);
+          editor = ctx.activeEditor;
+        };
+
+        const hot = import.meta.hot;
+        if (hot) {
+          const changed = async ({ file }: { file: string }) => {
+            if (current() && decodeURIComponent(url.pathname).endsWith("/" + file)) {
+              const update = await fetch(src);
+              if (update.ok && current()) await reload(update);
+            }
+          };
+          hot.on("attack-flow:mcp-flow-updated", changed);
+          this.stopFlowWatch = () => {
+            stopped = true;
+            hot.off("attack-flow:mcp-flow-updated", changed);
+          };
+        } else if (response.headers.get("X-Flow-Watch") === "etag") {
+          // Poll only this flow. Serial requests also recover after Docker restarts.
+          let tag = response.headers.get("ETag");
+          const poll = async () => {
+            if (!current()) return;
+            try {
+              const update = await fetch(src, {
+                headers: tag ? { "If-None-Match": tag } : {},
+                signal: AbortSignal.timeout(10000)
+              });
+              const next = update.headers.get("ETag");
+              if (update.ok && next && next !== tag && current()) {
+                await reload(update);
+                // A declined revision should not trigger the same prompt again.
+                tag = next;
+              }
+            } catch (error) {
+              console.warn("Could not refresh the local flow. Retrying.", error);
+            }
+            if (current()) timer = window.setTimeout(poll, 2000);
+          };
+          let timer = window.setTimeout(poll, 2000);
+          this.stopFlowWatch = () => {
+            stopped = true;
+            window.clearTimeout(timer);
+          };
+        }
+      } catch(ex) {
+        console.error("Failed to load file from url", src, ex);
       }
     }
   },
@@ -304,6 +348,7 @@ export default defineComponent({
 
   },
   unmounted() {
+    this.stopFlowWatch?.();
     this.onResizeObserver?.disconnect();
     if (this.onKeyDown) {
       window.removeEventListener("keydown", this.onKeyDown);

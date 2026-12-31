@@ -1,12 +1,14 @@
 services:
   attack-flow:
-    image: ghcr.io/jahaziellem/attack-flow:v4.0.0-space-frameworks
+    image: attack-flow:local-mcp
     build:
       context: .
-      dockerfile: ./Dockerfile
-      args:
-        APP_VERSION: v4.0.0-space-frameworks
-    pull_policy: build
+      dockerfile: Dockerfile.local
     ports:
-      - 8080:80
-    restart: always
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - ./mcp-flows:/flows
+    environment:
+      ATTACK_FLOW_MCP_WORKSPACE: /flows
+      ATTACK_FLOW_BUILDER_URL: http://127.0.0.1:8080/
+    restart: unless-stopped

@@ -1,7 +1,9 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
+import { createCanvas, loadImage } from "@napi-rs/canvas";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { GlobalFontStore } from "@OpenChart/Utilities";
 import { resolveTtp, searchCatalog } from "./catalog";
 import { describeNodeTypes, FlowWorkspace } from "./flows";
 import type { FlowEdits } from "./flows";
@@ -62,7 +64,7 @@ describe("MCP flow workspace", () => {
 
     beforeEach(() => {
         folder = fs.mkdtempSync(path.join(os.tmpdir(), "afb-mcp-"));
-        flows = new FlowWorkspace(folder);
+        flows = new FlowWorkspace(folder, path.resolve(import.meta.dirname, "../../src/assets/fonts"));
     });
     afterEach(() => fs.rmSync(folder, { recursive: true, force: true }));
 
@@ -97,6 +99,39 @@ describe("MCP flow workspace", () => {
         expect(byName("Phishing").effect_refs).toEqual([condition.id]);
         expect(condition.on_true_refs).toEqual([byName("PowerShell").id]);
         expect(byName("PowerShell").asset_refs).toEqual([byName("Workstation").id]);
+    });
+
+    it("exports images with and without a background", async () => {
+        const { file } = flows.create("sample", sample);
+        const before = fs.readFileSync(file, "utf8");
+        const render = async (transparent?: boolean) => {
+            const { file, width, height } = await flows.exportImage("sample", transparent);
+            const image = await loadImage(file);
+            expect([image.width, image.height]).toEqual([width, height]);
+            const context = createCanvas(width, height).getContext("2d");
+            context.drawImage(image, 0, 0);
+            const { data } = context.getImageData(0, 0, width, height);
+            const alpha = data.filter((_, i) => i % 4 === 3);
+            return { width, height, corner: alpha[0], opaque: alpha.filter(a => a === 255).length / alpha.length };
+        };
+        const solid = await render();
+        const transparent = await render(true);
+        expect(solid).toMatchObject({ corner: 255, opaque: 1 });
+        expect(transparent).toMatchObject({ width: solid.width, height: solid.height, corner: 0 });
+        // The nodes are still drawn
+        expect(transparent.opaque).toBeGreaterThan(0.05);
+        expect(transparent.opaque).toBeLessThan(0.9);
+        // Each font weight has its own widths
+        const widths = [400, 600, 700, 800].map(
+            weight => GlobalFontStore.getFont({ family: "Inter", size: "13pt", weight }).measureWidth("Hello World")
+        );
+        expect(new Set(widths).size).toBe(4);
+        // Exporting doesn't change the flow or leave browser globals behind
+        expect(fs.readFileSync(file, "utf8")).toBe(before);
+        expect(typeof document).toBe("undefined");
+
+        flows.create("empty", {});
+        await expect(flows.exportImage("empty")).rejects.toThrow(/no nodes/);
     });
 
     it("keeps manual positions until the structure changes", () => {

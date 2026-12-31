@@ -13,6 +13,7 @@ import type { TupleProperty } from "@OpenChart/DiagramModel";
 import type { DiagramViewExport } from "@OpenChart/DiagramView";
 import { frameworkOf, resolveTtp } from "./catalog";
 import type { TtpInput } from "./catalog";
+import { renderPng } from "./image";
 import { describeProperty, readProperties, setProperties } from "./properties";
 import type { PropertyValues } from "./properties";
 import { FLOW_EXTENSION, resolveFlowPath, writeFileAtomic } from "./workspace";
@@ -45,11 +46,12 @@ export interface FlowEdits {
 }
 
 /** The same schema that the builder uses (see app.configuration.ts). */
-const factory = new DiagramObjectFactory({
+const schema = {
     id: "attack_flow_v2",
     canvas: AttackFlow,
     templates: [...AttackFlowObjects, ...StixObjects, ...StixObservables, ...BaseObjects]
-});
+};
+const factory = new DiagramObjectFactory(schema);
 
 const nodeTypes = [...factory.templates.values()]
     .filter(t => t.type === DiagramObjectType.Block)
@@ -83,7 +85,13 @@ function createBlock(type: string): Block {
 /** Reads and edits the flows of a workspace folder. */
 export class FlowWorkspace {
 
-    constructor(public readonly folder: string) {}
+    /**
+     * @param folder
+     *  The workspace folder.
+     * @param fontFolder
+     *  The folder of the builder's fonts, used to export images.
+     */
+    constructor(public readonly folder: string, private readonly fontFolder: string) {}
 
     /** Lists the flows in the workspace. */
     public list() {
@@ -163,6 +171,18 @@ export class FlowWorkspace {
         const target = resolveFlowPath(this.folder, name, ".json");
         writeFileAtomic(target, stix);
         return { file: target, objects: (JSON.parse(stix) as { objects: unknown[] }).objects.length };
+    }
+
+    /** Exports a flow to a PNG image, next to the flow. */
+    public async exportImage(name: string, transparent = false) {
+        const { file, source } = this.read(name);
+        if (!file.canvas.blocks.length) {
+            throw new Error(`Flow '${name}' has no nodes to draw.`);
+        }
+        const { png, width, height } = await renderPng(schema, source, this.fontFolder, transparent);
+        const target = resolveFlowPath(this.folder, name, ".png");
+        writeFileAtomic(target, png);
+        return { file: target, width, height, transparent_background: transparent };
     }
 
     private read(name: string) {
