@@ -51,7 +51,7 @@ pytest-mock = "3.5.1"
 httpx = "^0.28.1"
 pypdf = "^5.9.0"
 safety = "^2.3.5"
-black = "^22.3.0"
+black = ">=22.3,<27.0"
 bumpver = "^2022.1119"
 sphinx = "6.2"
 
